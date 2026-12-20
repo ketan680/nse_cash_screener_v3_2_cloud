@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: nse-cash-screener-v3
+    runtime: python
+    region: singapore
+    plan: free
+    buildCommand: "pip install -r requirements.txt"
+    startCommand: "python server.py"
+    healthCheckPath: /healthz
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.11.9"
+      - key: MPLBACKEND
+        value: "Agg"
+      - key: SYNC_LOOKBACK_DAYS
+        value: "320"
+      - key: AUTO_SYNC_ON_START
+        value: "1"

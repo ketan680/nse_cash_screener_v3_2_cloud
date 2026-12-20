@@ -1,0 +1,2017 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1120" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/png" href="/static/icon-192.png" />
+  <title>NSE Cash Screener v3 — Bullish Harmonics + Volume Spike + 200 DMA</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --border: #293548;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-bg: rgba(56, 189, 248, 0.14);
+      --green: #22c55e;
+      --green-bg: rgba(34, 197, 94, 0.15);
+      --red: #ef4444;
+      --red-bg: rgba(239, 68, 68, 0.15);
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.16);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.45;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(11, 17, 32, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--surface-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+    .pill.ok { color: var(--green); background: var(--green-bg); border-color: rgba(34,197,94,0.35); }
+    .pill.warn { color: var(--amber); background: var(--amber-bg); border-color: rgba(245,158,11,0.35); }
+    .pill.accent { color: var(--accent); background: var(--accent-bg); border-color: rgba(56,189,248,0.35); }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    button, .btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 13px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    button:hover { border-color: var(--accent); color: #fff; }
+    button.primary {
+      background: #0284c7;
+      border-color: #0ea5e9;
+      color: #fff;
+    }
+    button.primary:hover { background: #0369a1; }
+    button.amber-btn {
+      background: rgba(245, 158, 11, 0.2);
+      border-color: var(--amber);
+      color: #fcd34d;
+    }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .sync-banner {
+      display: none;
+      background: rgba(2, 132, 199, 0.16);
+      border-bottom: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 10px 20px;
+      font-size: 13px;
+      color: #bae6fd;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .sync-banner.active { display: flex; }
+    .progress-bar {
+      width: 220px;
+      height: 7px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.25s ease;
+    }
+
+    main {
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 18px 20px 48px;
+    }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      border-radius: 0;
+      padding: 10px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .tab-btn.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .card-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .controls-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: flex-end;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .field label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    input[type="text"], input[type="number"], input[type="date"], select {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 13px;
+      outline: none;
+    }
+    input:focus, select:focus { border-color: var(--accent); }
+    .checkbox-field {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 12.5px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .kpi {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 13px;
+    }
+    .kpi .k-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi .k-val { font-size: 18px; font-weight: 700; margin-top: 3px; }
+    .kpi .k-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th, td {
+      padding: 9px 11px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: middle;
+    }
+    th {
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    th.sortable {
+      cursor: pointer;
+      user-select: none;
+      transition: color 0.12s ease, background 0.12s ease;
+    }
+    th.sortable:hover {
+      color: #fff;
+      background: rgba(56, 189, 248, 0.14);
+    }
+    th.sortable.sort-active {
+      color: var(--accent);
+    }
+    .sort-arrow {
+      display: inline-block;
+      margin-left: 4px;
+      font-size: 10px;
+      opacity: 0.45;
+    }
+    th.sortable.sort-active .sort-arrow {
+      opacity: 1;
+      color: var(--accent);
+    }
+    th.num, td.num { text-align: right; font-variant-numeric: tabular-nums; }
+    tr:hover td { background: rgba(30, 41, 59, 0.45); }
+
+    .pos { color: var(--green); font-weight: 600; }
+    .neg { color: var(--red); font-weight: 600; }
+    .muted { color: var(--muted); }
+    .sym-link {
+      color: var(--accent);
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .sym-link:hover { text-decoration: underline; }
+    .comp-sub { display: block; font-size: 11.5px; color: var(--muted); max-width: 240px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .badge-green { background: var(--green-bg); color: var(--green); }
+    .badge-amber { background: var(--amber-bg); color: var(--amber); }
+    .badge-red { background: var(--red-bg); color: var(--red); }
+    .badge-blue { background: var(--accent-bg); color: var(--accent); }
+
+    .bar-cell {
+      position: relative;
+      min-width: 90px;
+    }
+    .bar-bg {
+      position: absolute;
+      left: 0; top: 4px; bottom: 4px;
+      background: rgba(56, 189, 248, 0.16);
+      border-radius: 4px;
+      pointer-events: none;
+    }
+    .bar-txt { position: relative; z-index: 1; }
+
+    .search-box { position: relative; min-width: 280px; }
+    .suggestions {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-top: 4px;
+      max-height: 280px;
+      overflow-y: auto;
+      z-index: 50;
+      display: none;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+    }
+    .suggestions.open { display: block; }
+    .sug-item {
+      padding: 8px 11px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(41, 53, 72, 0.5);
+    }
+    .sug-item:hover { background: var(--surface-2); }
+
+    .alert-box {
+      padding: 14px 16px;
+      border-radius: 10px;
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      background: rgba(245, 158, 11, 0.1);
+      color: #fde68a;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .obs-cell { max-width: 340px; font-size: 12.5px; line-height: 1.4; }
+    .corp-flag {
+      display: inline-block;
+      margin-top: 4px;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: var(--amber-bg);
+      color: #fcd34d;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    /* Settings Modal */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      width: 100%;
+      max-width: 480px;
+    }
+    .modal h3 { margin: 0 0 14px; font-size: 16px; }
+    .modal .field { margin-bottom: 12px; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+  
+    /* Harmonics Tab Styles */
+    .pattern-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .pat-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .pat-chip.has-hit {
+      border-color: rgba(34, 211, 238, 0.5);
+      background: rgba(34, 211, 238, 0.12);
+      color: #67e8f9;
+    }
+    .harmonic-detail-grid {
+      display: grid;
+      grid-template-columns: minmax(320px, 460px) 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 980px) {
+      .harmonic-detail-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .chart-frame {
+      background: #000000;
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      overflow: hidden;
+      text-align: center;
+    }
+    .chart-frame img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .detail-block {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 13px 15px;
+      margin-bottom: 12px;
+    }
+    .detail-block h4 {
+      margin: 0 0 8px;
+      font-size: 13px;
+      color: #67e8f9;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .pivot-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+    }
+    @media (max-width: 640px) {
+      .pivot-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .pivot-box {
+      background: var(--surface);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 8px;
+      padding: 8px;
+      text-align: center;
+    }
+    .pivot-box.is-d {
+      border-color: rgba(34, 197, 94, 0.65);
+      background: rgba(34, 197, 94, 0.1);
+    }
+    .pivot-box .p-lbl { font-size: 11px; font-weight: 700; color: #38bdf8; }
+    .pivot-box.is-d .p-lbl { color: #4ade80; }
+    .pivot-box .p-price { font-size: 14px; font-weight: 700; margin-top: 2px; }
+    .pivot-box .p-date { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .level-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    /* Mobile PWA Enhancements (v3.2) */
+    .mobile-bottom-nav { display: none; }
+    #btnInstallApp {
+      display: none;
+      background: #f59e0b;
+      color: #0b1120;
+      border-color: #f59e0b;
+      font-weight: 700;
+    }
+    @media (max-width: 768px) {
+      body { padding-bottom: 70px; }
+      header { padding: 10px 12px !important; gap: 8px !important; }
+      .brand h1 { font-size: 16px !important; }
+      .header-actions { width: 100%; display: flex; flex-wrap: wrap; gap: 6px; }
+      .header-actions button { flex: 1 1 auto; font-size: 12px !important; padding: 7px 10px !important; }
+      main { padding: 10px !important; }
+      .tabs { display: none !important; }
+      .mobile-bottom-nav {
+        display: flex;
+        position: fixed;
+        bottom: 0; left: 0; right: 0;
+        z-index: 90;
+        background: #111827;
+        border-top: 1px solid #293548;
+        padding: 6px 2px calc(6px + env(safe-area-inset-bottom));
+        justify-content: space-around;
+      }
+      .mobile-bottom-nav button {
+        background: transparent;
+        border: none;
+        color: #94a3b8;
+        font-size: 10px;
+        font-weight: 600;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 2px;
+        padding: 4px 6px;
+        border-radius: 8px;
+      }
+      .mobile-bottom-nav button.active {
+        color: #38bdf8;
+        background: rgba(56, 189, 248, 0.14);
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>NSE Cash Screener <span style='font-size:12px;color:#22d3ee;font-weight:600;'>v3.2</span></h1>
+      <span id="statusDatePill" class="pill">Loading...</span>
+      <span id="status200Pill" class="pill">200 DMA: --</span>
+    </div>
+    <div class="header-actions">
+      <button id="btnInstallApp" onclick="installPwaApp()">Install App</button>
+      <button id="btnSync320" class="primary" onclick="triggerSync(320)">Sync 200D+ Data (320D)</button>
+      <button onclick="document.getElementById('csvUploadInput').click()">Upload Bhavcopy CSV</button>
+      <input id="csvUploadInput" type="file" accept=".csv" style="display:none" onchange="uploadCsvFile(event)" />
+      <button onclick="openSettings()">Settings</button>
+    </div>
+  </header>
+
+  <div id="syncBanner" class="sync-banner">
+    <span id="syncMessage">Syncing NSE data...</span>
+    <div style="display:flex;align-items:center;gap:10px;">
+      <span id="syncCounter">0/0</span>
+      <div class="progress-bar"><div id="syncProgressFill" class="progress-fill"></div></div>
+    </div>
+  </div>
+
+  <main>
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="volume" onclick="switchTab('volume')">Volume Spike + 200 DMA</button>
+      <button class="tab-btn" data-tab="analysis" onclick="switchTab('analysis')">Analysis (Excel View)</button>
+      <button class="tab-btn" data-tab="jacpots" onclick="switchTab('jacpots')">Jacpots Scanner</button>
+      <button class="tab-btn" data-tab="harmonics" onclick="switchTab('harmonics')">Bullish Harmonics (XABCD)</button>
+    </div>
+
+    <!-- ==================== TAB 1: VOLUME SPIKE + 200 DMA ==================== -->
+    <section id="tab-volume" class="tab-panel active">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Volume Spike (5D vs 30D Avg) + Near &amp; Above 200 DMA Screener</h2>
+            <div class="muted" style="font-size:12px;margin-top:2px;">
+              NSE Mainboard Equity (EQ) only • Excludes SME, ETFs &amp; Bonds • Click any column header to sort Low → High / High → Low
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <span id="volDataDatePill" class="pill accent">Data Date: --</span>
+            <button onclick="exportVolumeCsv()">Export CSV</button>
+          </div>
+        </div>
+
+        <div id="volHistoryWarning" class="alert-box" style="display:none;">
+          <div>
+            <strong>200 DMA ke liye kam se kam 200 trading days ka data chahiye.</strong>
+            <span id="volDaysMsg"></span>
+          </div>
+          <button class="amber-btn" onclick="triggerSync(320)">Sync 320 Days Now</button>
+        </div>
+
+        <div class="controls-grid">
+          <div class="field">
+            <label>Scan Date (Trading Day)</label>
+            <select id="vDateSelect" onchange="onVolumeDateDropdownChange()" style="min-width:132px">
+              <option value="">Latest EOD</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Or Pick Any Date</label>
+            <input id="vDateInput" type="date" onchange="onVolumeDateInputChange()" style="width:142px" />
+          </div>
+          <div class="field">
+            <label>Min Vol Spike (x)</label>
+            <input id="vMinSpike" type="number" step="0.1" min="1" max="20" value="2.0" style="width:95px" />
+          </div>
+          <div class="field">
+            <label>Min % Above 200 DMA</label>
+            <input id="vMinPct200" type="number" step="0.5" min="-20" max="50" value="0" style="width:110px" />
+          </div>
+          <div class="field">
+            <label>Max % Above 200 DMA</label>
+            <input id="vMaxPct200" type="number" step="0.5" min="1" max="50" value="8" style="width:110px" />
+          </div>
+          <div class="field">
+            <label>Min MCap (₹ Cr)</label>
+            <input id="vMinMcap" type="number" step="50" min="0" value="500" style="width:110px" />
+          </div>
+          <div class="field">
+            <label>Sort Column</label>
+            <select id="vSortSelect" onchange="onVolumeSortSelect()">
+              <option value="spikeMultiple:desc">Vol Spike (High → Low)</option>
+              <option value="spikeMultiple:asc">Vol Spike (Low → High)</option>
+              <option value="pctAbove200Dma:asc">% Above 200 DMA (Low → High)</option>
+              <option value="pctAbove200Dma:desc">% Above 200 DMA (High → Low)</option>
+              <option value="marketCapCr:asc">Market Cap (Low → High)</option>
+              <option value="marketCapCr:desc">Market Cap (High → Low)</option>
+              <option value="latestClose:asc">LTP / Close (Low → High)</option>
+              <option value="latestClose:desc">LTP / Close (High → Low)</option>
+              <option value="pctChange5d:asc">5D Change % (Low → High)</option>
+              <option value="pctChange5d:desc">5D Change % (High → Low)</option>
+              <option value="symbol:asc">Symbol (A → Z)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Search Symbol / Name</label>
+            <input id="vSearch" type="text" placeholder="e.g. RELIANCE, TATA" style="width:165px" />
+          </div>
+          <label class="checkbox-field">
+            <input id="vPosOnly" type="checkbox" /> Positive Price Action
+          </label>
+          <label class="checkbox-field">
+            <input id="vExclCorp" type="checkbox" /> Exclude 1Y Split/Bonus
+          </label>
+          <label class="checkbox-field">
+            <input id="vVerifyLive" type="checkbox" checked /> Verify Live MCap &amp; Corp Actions
+          </label>
+          <button onclick="setSpikePreset(2.5)">2.5x+ Preset</button>
+          <button id="btnRunVol" class="primary" onclick="runVolumeScreener()">Run Screener</button>
+        </div>
+      </div>
+
+      <div id="volSummaryGrid" class="kpi-grid" style="display:none;">
+        <div class="kpi">
+          <div class="k-label">Data Date</div>
+          <div id="vkDate" class="k-val">--</div>
+          <div id="vkDays" class="k-sub">-- trading days</div>
+        </div>
+        <div class="kpi">
+          <div class="k-label">EQ Stocks Scanned</div>
+          <div id="vkScanned" class="k-val">0</div>
+          <div class="k-sub">Excl. SME, ETFs &amp; Bonds</div>
+        </div>
+        <div class="kpi">
+          <div class="k-label">Passed All Filters</div>
+          <div id="vkMatches" class="k-val pos">0</div>
+          <div id="vkPreMcap" class="k-sub">Pre-MCap matches: 0</div>
+        </div>
+        <div class="kpi">
+          <div class="k-label">Filtered Out</div>
+          <div id="vkExcluded" class="k-val">0</div>
+          <div id="vkExcludedSub" class="k-sub">MCap / Corp Action</div>
+        </div>
+      </div>
+
+      <div class="card" style="padding:0;overflow:hidden;">
+        <div class="table-wrap" style="border:none;">
+          <table id="volTable">
+            <thead>
+              <tr>
+                <th class="sortable" data-key="symbol" onclick="toggleVolumeSort('symbol')">Stock Symbol &amp; Company Name <span class="sort-arrow">⇅</span></th>
+                <th class="num sortable" data-key="marketCapCr" onclick="toggleVolumeSort('marketCapCr')">Market Cap (₹ Cr) <span class="sort-arrow">⇅</span></th>
+                <th class="num sortable" data-key="latestClose" onclick="toggleVolumeSort('latestClose')">Latest Close / LTP (₹) <span class="sort-arrow">⇅</span></th>
+                <th class="num sortable" data-key="pctAbove200Dma" onclick="toggleVolumeSort('pctAbove200Dma')">200 DMA (₹) &amp; % Above <span class="sort-arrow">⇅</span></th>
+                <th class="num sortable sort-active" data-key="spikeMultiple" onclick="toggleVolumeSort('spikeMultiple')">Max Vol (5D) vs 30D Avg (Spike &amp; Date) <span class="sort-arrow">▼</span></th>
+                <th class="num sortable" data-key="pctChange5d" onclick="toggleVolumeSort('pctChange5d')">5-Day Price Chg (%) <span class="sort-arrow">⇅</span></th>
+                <th>Key Observation</th>
+              </tr>
+            </thead>
+            <tbody id="volTableBody">
+              <tr>
+                <td colspan="7" class="muted" style="text-align:center;padding:28px;">
+                  Click <strong>Run Screener</strong> to find EQ stocks with a 5-day volume spike (≥ 2x 30D avg) trading 0% to +8% above 200 DMA.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: ANALYSIS (EXCEL VIEW) ==================== -->
+    <section id="tab-analysis" class="tab-panel">
+      <div class="card">
+        <div class="controls-grid">
+          <div class="field search-box">
+            <label>Search NSE Symbol / Company</label>
+            <input id="aSearchInput" type="text" placeholder="Type RELIANCE, ENTERO, SUPRIYA..." autocomplete="off" oninput="onSymbolInput(this.value)" />
+            <div id="aSuggestions" class="suggestions"></div>
+          </div>
+          <button class="primary" onclick="loadAnalysis(document.getElementById('aSearchInput').value)">Load Analysis</button>
+        </div>
+      </div>
+
+      <div id="analysisContent" style="display:none;">
+        <div class="kpi-grid">
+          <div class="kpi">
+            <div class="k-label" id="aSymLabel">SYMBOL</div>
+            <div id="aCloseVal" class="k-val">₹0.00</div>
+            <div id="aDayChg" class="k-sub">--</div>
+          </div>
+          <div class="kpi">
+            <div class="k-label">200 DMA Status</div>
+            <div id="aSma200Val" class="k-val">--</div>
+            <div id="aSma200Pct" class="k-sub">--</div>
+          </div>
+          <div class="kpi">
+            <div class="k-label">5D Max Vol Spike (vs 30D)</div>
+            <div id="aVolSpikeVal" class="k-val">--</div>
+            <div id="aVolSpikeSub" class="k-sub">--</div>
+          </div>
+          <div class="kpi">
+            <div class="k-label">5-Day Price Change</div>
+            <div id="aChg5dVal" class="k-val">--</div>
+            <div id="aLatestDateSub" class="k-sub">--</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><h3 class="card-title">Rolling Period Averages (1D – 50D)</h3></div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Window</th>
+                  <th class="num">% Price Chg</th>
+                  <th class="num">% Delivery</th>
+                  <th class="num">Action</th>
+                  <th class="num">Deliv In Cr.</th>
+                  <th class="num">Avg Volume</th>
+                </tr>
+              </thead>
+              <tbody id="aRollingBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Daily EOD &amp; Volume Spike Breakdown</h3>
+            <span class="muted" style="font-size:12px;">Click any column header to sort Low → High / High → Low</span>
+          </div>
+          <div class="table-wrap">
+            <table id="analysisDailyTable">
+              <thead>
+                <tr>
+                  <th class="sortable sort-active" data-key="date" onclick="toggleAnalysisSort('date')">Date <span class="sort-arrow">▼</span></th>
+                  <th class="num sortable" data-key="close" onclick="toggleAnalysisSort('close')">Close <span class="sort-arrow">⇅</span></th>
+                  <th class="num sortable" data-key="vwap" onclick="toggleAnalysisSort('vwap')">VWAP <span class="sort-arrow">⇅</span></th>
+                  <th class="num sortable" data-key="pctPriceCng" onclick="toggleAnalysisSort('pctPriceCng')">% Chg <span class="sort-arrow">⇅</span></th>
+                  <th class="num sortable" data-key="delivPct" onclick="toggleAnalysisSort('delivPct')">% Deliv <span class="sort-arrow">⇅</span></th>
+                  <th class="num sortable" data-key="action" onclick="toggleAnalysisSort('action')">Action <span class="sort-arrow">⇅</span></th>
+                  <th class="num sortable" data-key="delivInCr" onclick="toggleAnalysisSort('delivInCr')">Deliv Cr <span class="sort-arrow">⇅</span></th>
+                  <th class="num sortable" data-key="avgDelivChg" onclick="toggleAnalysisSort('avgDelivChg')">Avg Deliv % <span class="sort-arrow">⇅</span></th>
+                  <th class="num sortable" data-key="volume" onclick="toggleAnalysisSort('volume')">Volume <span class="sort-arrow">⇅</span></th>
+                  <th class="num sortable" data-key="volMultiple30d" onclick="toggleAnalysisSort('volMultiple30d')">30D Vol x <span class="sort-arrow">⇅</span></th>
+                  <th>Result</th>
+                </tr>
+              </thead>
+              <tbody id="aDailyBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: JACPOTS SCANNER ==================== -->
+    <section id="tab-jacpots" class="tab-panel">
+      <div class="card">
+        <div class="controls-grid">
+          <div class="field">
+            <label>Trade Date</label>
+            <select id="jDateSelect" onchange="loadJacpots()"></select>
+          </div>
+          <div class="field">
+            <label>Days Bucket</label>
+            <select id="jDaysSelect" onchange="loadJacpots()">
+              <option value="ALL">All Buckets</option>
+              <option value="1 Day">1 Day</option>
+              <option value="5 Day">5 Day</option>
+              <option value="20 Day">20 Day</option>
+              <option value="50 Day">50 Day</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Sort By</label>
+            <select id="jSortSelect" onchange="onJacpotsSortSelect()">
+              <option value="delivInCr:desc">Deliv In Cr (High → Low)</option>
+              <option value="delivInCr:asc">Deliv In Cr (Low → High)</option>
+              <option value="delivPct:asc">% Delivery (Low → High)</option>
+              <option value="delivPct:desc">% Delivery (High → Low)</option>
+              <option value="volSpike5d:asc">5D Vol Spike (Low → High)</option>
+              <option value="volSpike5d:desc">5D Vol Spike (High → Low)</option>
+              <option value="close:asc">Close (Low → High)</option>
+              <option value="close:desc">Close (High → Low)</option>
+              <option value="harmonicLabel:asc">Harmonic Pattern (A → Z)</option>
+              <option value="harmonicLabel:desc">Harmonic Pattern (Z → A)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Filter Symbol</label>
+            <input id="jSearchInput" type="text" placeholder="Search symbol..." oninput="renderJacpotsTable()" />
+          </div>
+          <button class="primary" onclick="loadJacpots()">Refresh Jacpots</button>
+        </div>
+      </div>
+
+      <div class="card" style="padding:0;overflow:hidden;">
+        <div class="table-wrap" style="border:none;">
+          <table id="jacpotsTable">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Days</th>
+                <th class="sortable" data-key="symbol" onclick="toggleJacpotsSort('symbol')">Symbol <span class="sort-arrow">⇅</span></th>
+                <th class="num sortable" data-key="close" onclick="toggleJacpotsSort('close')">Close (₹) <span class="sort-arrow">⇅</span></th>
+                <th class="num sortable" data-key="delivPct" onclick="toggleJacpotsSort('delivPct')">% Delivery <span class="sort-arrow">⇅</span></th>
+                <th class="num sortable" data-key="action" onclick="toggleJacpotsSort('action')">Action <span class="sort-arrow">⇅</span></th>
+                <th class="num sortable sort-active" data-key="delivInCr" onclick="toggleJacpotsSort('delivInCr')">Deliv In Cr. <span class="sort-arrow">▼</span></th>
+                <th class="num sortable" data-key="volSpike5d" onclick="toggleJacpotsSort('volSpike5d')">5D Vol Spike <span class="sort-arrow">⇅</span></th>
+                <th class="sortable" data-key="harmonicLabel" onclick="toggleJacpotsSort('harmonicLabel')">Harmonic (XABCD) <span class="sort-arrow">⇅</span></th>
+                <th>Result</th>
+              </tr>
+            </thead>
+            <tbody id="jTableBody">
+              <tr><td colspan="10" class="muted" style="text-align:center;padding:24px;">Loading Jacpots...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: BULLISH HARMONICS (XABCD) ==================== -->
+    <section id="tab-harmonics" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Bullish Harmonic Patterns Scanner (XABCD — 1D Timeframe, Last 3M OHLCV)</h2>
+            <div class="muted" style="font-size:12px;margin-top:2px;">
+              Gartley • Bat • Butterfly • Crab • Cypher / Shark • Exact Wick-to-Wick Fibonacci Verification • NSE Corporate Action Check • 4:5 Portrait TradingView Chart
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <span id="harmDataDatePill" class="pill accent">Data Date: --</span>
+            <button onclick="exportHarmonicsCsv()">Export CSV</button>
+          </div>
+        </div>
+
+        <div class="controls-grid">
+          <div class="field">
+            <label>Scan Date</label>
+            <select id="hDateSelect" onchange="onHarmonicDateDropdownChange()" style="min-width:132px">
+              <option value="">Latest EOD</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Or Pick Date</label>
+            <input id="hDateInput" type="date" onchange="onHarmonicDateInputChange()" style="width:140px" />
+          </div>
+          <div class="field">
+            <label>Pattern Filter</label>
+            <select id="hPatternSelect">
+              <option value="ALL">All 5 Patterns (Gartley / Bat / Butterfly / Crab / Cypher-Shark)</option>
+              <option value="gartley">1. Bullish Gartley (AB ≈ 0.618, D ≈ 0.786 XA)</option>
+              <option value="bat">2. Bullish Bat (AB = 0.382–0.50, D ≈ 0.886 XA)</option>
+              <option value="butterfly">3. Bullish Butterfly (AB ≈ 0.786, D = 1.272–1.618 XA)</option>
+              <option value="crab">4. Bullish Crab (AB = 0.382–0.618, D ≈ 1.618 XA)</option>
+              <option value="cypher">5a. Bullish Cypher (XC = 1.272–1.414, D ≈ 0.786 XC)</option>
+              <option value="shark">5b. Bullish Shark (BC = 1.13–1.618, D = 0.886–1.13 XC)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Status</label>
+            <select id="hStatusSelect">
+              <option value="ALL">All Matching (Completed + Approaching)</option>
+              <option value="completed">Completed / Reversing at PRZ</option>
+              <option value="approaching">Approaching PRZ (within 5%)</option>
+              <option value="past">Past Completed (T1/T2 Hit)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>PRZ Proximity (%)</label>
+            <input id="hPrzProx" type="number" step="0.5" min="1" max="15" value="5" style="width:92px" />
+          </div>
+          <div class="field">
+            <label>Fib Tolerance</label>
+            <input id="hFibTol" type="number" step="0.01" min="0.02" max="0.12" value="0.05" style="width:88px" />
+          </div>
+          <div class="field">
+            <label>Lookback (Bars)</label>
+            <input id="hLookback" type="number" step="5" min="35" max="120" value="65" style="width:88px" />
+          </div>
+          <div class="field">
+            <label>Min Avg Turn (₹ Cr)</label>
+            <input id="hMinTurn" type="number" step="1" min="0" value="2" style="width:105px" />
+          </div>
+          <div class="field">
+            <label>Sort Column</label>
+            <select id="hSortSelect" onchange="onHarmonicSortSelect()">
+              <option value="score:asc">Fib Accuracy (Best → Worst)</option>
+              <option value="score:desc">Fib Accuracy (Worst → Best)</option>
+              <option value="distToPrzPct:asc">PRZ Proximity % (Low → High)</option>
+              <option value="distToPrzPct:desc">PRZ Proximity % (High → Low)</option>
+              <option value="latestClose:asc">Latest Close (Low → High)</option>
+              <option value="latestClose:desc">Latest Close (High → Low)</option>
+              <option value="dayChgPct:asc">Day % Change (Low → High)</option>
+              <option value="dayChgPct:desc">Day % Change (High → Low)</option>
+              <option value="przIdeal:asc">Ideal PRZ (Low → High)</option>
+              <option value="przIdeal:desc">Ideal PRZ (High → Low)</option>
+              <option value="volRatio3m:asc">Vol vs 3M Avg (Low → High)</option>
+              <option value="volRatio3m:desc">Vol vs 3M Avg (High → Low)</option>
+              <option value="t1Pct:desc">T1 Upside % (High → Low)</option>
+              <option value="t1Pct:asc">T1 Upside % (Low → High)</option>
+              <option value="pattern:asc">Pattern (A → Z)</option>
+              <option value="symbol:asc">Symbol (A → Z)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Search Symbol</label>
+            <input id="hSearch" type="text" placeholder="e.g. HDFCBANK, TCS" oninput="renderHarmonicsTable()" style="width:145px" />
+          </div>
+          <label class="checkbox-field">
+            <input id="hIncludePast" type="checkbox" /> Include Past T1/T2 Setups
+          </label>
+          <label class="checkbox-field">
+            <input id="hExclCorp" type="checkbox" checked /> Exclude 1Y Split/Bonus
+          </label>
+          <label class="checkbox-field">
+            <input id="hVerifyCorp" type="checkbox" checked /> Verify Live Corp Actions
+          </label>
+          <button id="btnRunHarm" class="primary" onclick="runHarmonicsScreener()">Run Harmonic Scan</button>
+        </div>
+      </div>
+
+      <div id="harmSummaryGrid" class="kpi-grid" style="display:none;">
+        <div class="kpi">
+          <div class="k-label">Scan Date</div>
+          <div id="hkDate" class="k-val">--</div>
+          <div id="hkDays" class="k-sub">-- trading days</div>
+        </div>
+        <div class="kpi">
+          <div class="k-label">Liquid EQ Scanned</div>
+          <div id="hkScanned" class="k-val">0</div>
+          <div class="k-sub">Real 3M Daily OHLCV</div>
+        </div>
+        <div class="kpi">
+          <div class="k-label">Clean Harmonic Matches</div>
+          <div id="hkMatches" class="k-val pos">0</div>
+          <div id="hkCorpExcl" class="k-sub">Corp Action Excluded: 0</div>
+        </div>
+      </div>
+
+      <div id="harmPatternStrip" class="pattern-strip" style="display:none;"></div>
+
+      <!-- 1. Summary Table -->
+      <div class="card" style="padding:0;overflow:hidden;">
+        <div class="table-wrap" style="border:none;">
+          <table id="harmTable">
+            <thead>
+              <tr>
+                <th class="sortable" data-key="symbol" onclick="toggleHarmSort('symbol')">Stock Name <span class="sort-arrow">⇅</span></th>
+                <th class="sortable" data-key="pattern" onclick="toggleHarmSort('pattern')">Pattern &amp; Status <span class="sort-arrow">⇅</span></th>
+                <th class="num sortable" data-key="latestClose" onclick="toggleHarmSort('latestClose')">Latest Close &amp; % Chg <span class="sort-arrow">⇅</span></th>
+                <th class="num sortable" data-key="przIdeal" onclick="toggleHarmSort('przIdeal')">Ideal PRZ Zone <span class="sort-arrow">⇅</span></th>
+                <th class="sortable sort-active" data-key="score" onclick="toggleHarmSort('score')">Key Fib Ratios <span class="sort-arrow">▲</span></th>
+                <th class="num sortable" data-key="volRatio3m" onclick="toggleHarmSort('volRatio3m')">Vol vs 3M Avg <span class="sort-arrow">⇅</span></th>
+                <th class="sortable" data-key="corpActionFlag" onclick="toggleHarmSort('corpActionFlag')">Corp Action <span class="sort-arrow">⇅</span></th>
+                <th>Chart &amp; Details</th>
+              </tr>
+            </thead>
+            <tbody id="harmTableBody">
+              <tr>
+                <td colspan="8" class="muted" style="text-align:center;padding:28px;">
+                  <strong>Run Harmonic Scan</strong> click karein — 1-Day timeframe (last 3 months real OHLCV) par 5 Bullish Harmonic Patterns (Gartley, Bat, Butterfly, Crab, Cypher/Shark) scan honge.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 2 & 3. Portrait TradingView Chart + Detailed Hinglish Description -->
+      <div id="harmDetailCard" class="card" style="display:none;">
+        <div class="card-header">
+          <div>
+            <h3 id="hdTitle" class="card-title">Chart &amp; Detailed Harmonic Breakdown</h3>
+            <div id="hdSubtitle" class="muted" style="font-size:12px;margin-top:2px;">--</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button onclick="copyTradingViewPivots()">Copy TradingView Pivots</button>
+            <button id="hdOpenAnalysisBtn" onclick="">Open in Analysis</button>
+            <a id="hdDownloadLink" class="btn primary" style="text-decoration:none;" download>Download 4:5 Chart PNG</a>
+            <button onclick="document.getElementById('harmDetailCard').style.display='none'">Close</button>
+          </div>
+        </div>
+
+        <div class="harmonic-detail-grid">
+          <div class="chart-frame">
+            <img id="hdChartImg" src="" alt="Portrait TradingView Harmonic Candlestick Chart" />
+          </div>
+          <div>
+            <div class="detail-block">
+              <h4>1. Exact X, A, B, C, D Dates &amp; Wick Prices (TradingView Manual Draw)</h4>
+              <div id="hdPivotGrid" class="pivot-grid"></div>
+            </div>
+            <div class="detail-block">
+              <h4>2. Actual vs Ideal Fibonacci Ratios &amp; Deviation Note</h4>
+              <ul id="hdRatioList" style="margin:0;padding-left:18px;font-size:13px;line-height:1.6;"></ul>
+            </div>
+            <div class="detail-block">
+              <h4>3. Latest Candle Price Action &amp; 3M Volume Confirmation</h4>
+              <div id="hdPriceAction" style="font-size:13px;line-height:1.55;"></div>
+            </div>
+            <div class="detail-block">
+              <h4>4. PRZ Zone, Invalidation / SL &amp; Educational Targets (T1 / T2)</h4>
+              <div id="hdLevels" class="level-pills"></div>
+              <div class="muted" style="font-size:11.5px;margin-top:8px;">
+                Educational Chart Study Only — koi bhi trade ya investment decision lene se pehle SEBI-registered advisor se salah lein.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="modal-backdrop">
+    <div class="modal">
+      <h3>Data Source &amp; Sync Settings</h3>
+      <div class="field">
+        <label>Data Source</label>
+        <select id="sDataSource">
+          <option value="nse_direct">NSE Official Archives (Direct SQLite Cache)</option>
+          <option value="mcp_bridge">NSE Bhavcopy Redis MCP Bridge (HTTP)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Default Sync Lookback (Calendar Days — 320+ for 200 DMA)</label>
+        <input id="sLookback" type="number" min="30" max="550" value="320" />
+      </div>
+      <div class="field">
+        <label>Optional MCP Server URL</label>
+        <input id="sMcpUrl" type="text" placeholder="http://127.0.0.1:8080/mcp" />
+      </div>
+      <div class="field">
+        <label>Optional MCP Auth Token</label>
+        <input id="sMcpToken" type="text" placeholder="Bearer token (if required)" />
+      </div>
+      <div class="modal-actions">
+        <button onclick="closeSettings()">Cancel</button>
+        <button class="primary" onclick="saveSettingsModal()">Save Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let syncTimer = null;
+    let lastVolumeRows = [];
+    let lastVolumeDate = "";
+    let volumeSort = { key: "spikeMultiple", dir: "desc" };
+
+    let analysisDailyRows = [];
+    let analysisSort = { key: "date", dir: "desc" };
+
+    let jacpotsRows = [];
+    let jacpotsSort = { key: "delivInCr", dir: "desc" };
+    let suggestDebounce = null;
+
+    function fmtNum(v, dec = 2) {
+      if (v === null || v === undefined || Number.isNaN(Number(v))) return "--";
+      return Number(v).toLocaleString("en-IN", { minimumFractionDigits: dec, maximumFractionDigits: dec });
+    }
+    function fmtVol(v) {
+      if (v === null || v === undefined) return "--";
+      const n = Number(v);
+      if (n >= 1e7) return (n / 1e7).toFixed(2) + " Cr";
+      if (n >= 1e5) return (n / 1e5).toFixed(2) + " L";
+      if (n >= 1e3) return (n / 1e3).toFixed(1) + " K";
+      return String(n);
+    }
+    function fmtSigned(v, suffix = "%") {
+      if (v === null || v === undefined) return "--";
+      const n = Number(v);
+      const cls = n > 0 ? "pos" : (n < 0 ? "neg" : "muted");
+      const sign = n > 0 ? "+" : "";
+      return `<span class="${cls}">${sign}${n.toFixed(2)}${suffix}</span>`;
+    }
+
+    function compareValues(aVal, bVal, dir) {
+      const aNull = aVal === null || aVal === undefined || aVal === "";
+      const bNull = bVal === null || bVal === undefined || bVal === "";
+      if (aNull && bNull) return 0;
+      if (aNull) return 1;
+      if (bNull) return -1;
+      let cmp = 0;
+      if (typeof aVal === "number" && typeof bVal === "number") {
+        cmp = aVal - bVal;
+      } else {
+        cmp = String(aVal).localeCompare(String(bVal), undefined, { numeric: true, sensitivity: "base" });
+      }
+      return dir === "asc" ? cmp : -cmp;
+    }
+
+    function updateHeaderSortIcons(tableId, sortState) {
+      const ths = document.querySelectorAll(`#${tableId} thead th.sortable`);
+      ths.forEach(th => {
+        const key = th.dataset.key;
+        const arrow = th.querySelector(".sort-arrow");
+        if (key === sortState.key) {
+          th.classList.add("sort-active");
+          if (arrow) arrow.textContent = sortState.dir === "asc" ? "▲" : "▼";
+        } else {
+          th.classList.remove("sort-active");
+          if (arrow) arrow.textContent = "⇅";
+        }
+      });
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === "tab-" + tab));
+      if (tab === "jacpots" && jacpotsRows.length === 0) loadJacpots();
+    }
+
+    function openSymbolInAnalysis(sym) {
+      document.getElementById("aSearchInput").value = sym;
+      switchTab("analysis");
+      loadAnalysis(sym);
+    }
+
+    function openSymbolInHarmonics(sym, dt) {
+      switchTab("harmonics");
+      document.getElementById("hSearch").value = sym;
+      document.getElementById("hMinTurn").value = "0";
+      if (dt) {
+        document.getElementById("hDateInput").value = dt;
+        const sel = document.getElementById("hDateSelect");
+        if (sel && [...sel.options].some(o => o.value === dt)) sel.value = dt;
+      }
+      runHarmonicsScreener();
+    }
+
+    async function fetchStatus() {
+      try {
+        const res = await fetch("/api/status");
+        const st = await res.json();
+        const datePill = document.getElementById("statusDatePill");
+        const dmaPill = document.getElementById("status200Pill");
+        if (st.latestDate) {
+          datePill.textContent = `Latest: ${st.latestDate} (${st.tradingDays}d)`;
+          datePill.className = "pill ok";
+        } else {
+          datePill.textContent = "No Data Synced";
+          datePill.className = "pill warn";
+        }
+        if (st.readyFor200Dma) {
+          dmaPill.textContent = "200 DMA: Ready";
+          dmaPill.className = "pill ok";
+          document.getElementById("volHistoryWarning").style.display = "none";
+        } else {
+          dmaPill.textContent = `200 DMA: ${st.tradingDays || 0}/200d`;
+          dmaPill.className = "pill warn";
+          document.getElementById("volHistoryWarning").style.display = "flex";
+          document.getElementById("volDaysMsg").textContent =
+            ` Abhi ${st.tradingDays || 0} trading days synced hain. 'Sync 320 Days Now' click karein.`;
+        }
+        populateVolumeDates(st.availableVolumeDates || [], st.latestDate);
+        populateHarmonicDates(st.availableAllDates || st.availableVolumeDates || [], st.latestDate);
+        if (st.sync && st.sync.running) startSyncPolling();
+      } catch (e) {
+        console.error(e);
+        const dp = document.getElementById("statusDatePill");
+        if (dp) {
+          dp.textContent = "Error: " + (e.message || "Check CMD");
+          dp.className = "pill warn";
+        }
+      }
+    }
+
+    async function triggerSync(days = 320) {
+      await fetch(`/api/sync?lookback_days=${days}`, { method: "POST" });
+      startSyncPolling();
+    }
+
+    function startSyncPolling() {
+      const banner = document.getElementById("syncBanner");
+      banner.classList.add("active");
+      if (syncTimer) clearInterval(syncTimer);
+      syncTimer = setInterval(async () => {
+        const res = await fetch("/api/sync/status");
+        const s = await res.json();
+        document.getElementById("syncMessage").textContent = s.message || "Syncing...";
+        const pct = s.total > 0 ? Math.min(100, Math.round((s.completed / s.total) * 100)) : 10;
+        document.getElementById("syncCounter").textContent = s.total > 0 ? `${s.completed}/${s.total}` : "...";
+        document.getElementById("syncProgressFill").style.width = pct + "%";
+        if (!s.running) {
+          clearInterval(syncTimer);
+          syncTimer = null;
+          setTimeout(() => banner.classList.remove("active"), 2500);
+      
+    fetchStatus();
+        }
+      }, 1000);
+    }
+
+    // ---------------- VOLUME SPIKE + 200 DMA SCREENER ----------------
+    function populateVolumeDates(dates, latestDate) {
+      const sel = document.getElementById("vDateSelect");
+      const inp = document.getElementById("vDateInput");
+      if (!sel || !dates || !dates.length) return;
+      const prev = sel.value;
+      sel.innerHTML = dates.map((dt, idx) =>
+        `<option value="${dt}">${dt}${idx === 0 ? " (Latest)" : ""}</option>`
+      ).join("");
+      if (prev && dates.includes(prev)) {
+        sel.value = prev;
+      } else {
+        sel.value = dates[0];
+      }
+      if (inp && !inp.value) inp.value = sel.value || latestDate || "";
+    }
+
+    function onVolumeDateDropdownChange() {
+      const sel = document.getElementById("vDateSelect");
+      const inp = document.getElementById("vDateInput");
+      if (inp && sel.value) inp.value = sel.value;
+      runVolumeScreener();
+    }
+
+    function onVolumeDateInputChange() {
+      const sel = document.getElementById("vDateSelect");
+      const inp = document.getElementById("vDateInput");
+      if (sel && inp.value && [...sel.options].some(o => o.value === inp.value)) {
+        sel.value = inp.value;
+      }
+      runVolumeScreener();
+    }
+
+    function setSpikePreset(val) {
+      document.getElementById("vMinSpike").value = val;
+      document.getElementById("vPosOnly").checked = true;
+      runVolumeScreener();
+    }
+
+    function toggleVolumeSort(key) {
+      if (volumeSort.key === key) {
+        volumeSort.dir = volumeSort.dir === "asc" ? "desc" : "asc";
+      } else {
+        // Default click starts Low -> High (asc) for instant low-to-high discovery
+        volumeSort = { key, dir: "asc" };
+      }
+      const sel = document.getElementById("vSortSelect");
+      const combo = `${volumeSort.key}:${volumeSort.dir}`;
+      if ([...sel.options].some(o => o.value === combo)) sel.value = combo;
+      renderVolumeTable();
+    }
+
+    function onVolumeSortSelect() {
+      const [key, dir] = (document.getElementById("vSortSelect").value || "spikeMultiple:desc").split(":");
+      volumeSort = { key, dir };
+      renderVolumeTable();
+    }
+
+    function renderVolumeTable() {
+      updateHeaderSortIcons("volTable", volumeSort);
+      const tbody = document.getElementById("volTableBody");
+      if (!lastVolumeRows.length) return;
+      const sorted = [...lastVolumeRows].sort((a, b) => compareValues(a[volumeSort.key], b[volumeSort.key], volumeSort.dir));
+
+      tbody.innerHTML = sorted.map(r => {
+        const mcapStr = r.marketCapCr !== null && r.marketCapCr !== undefined
+          ? `₹${fmtNum(r.marketCapCr, 0)}`
+          : `<span class="muted">Unverified</span>`;
+        const spikeBadgeCls = r.spikeMultiple >= 2.5 ? "badge-green" : "badge-blue";
+        const corpHtml = r.corpActionFlag
+          ? `<div class="corp-flag">⚠️ 1Y Split/Bonus: ${r.corpActionText}</div>`
+          : "";
+        const baseObs = r.observation.split(" | ⚠️")[0];
+        return `
+          <tr>
+            <td>
+              <a class="sym-link" onclick="openSymbolInAnalysis('${r.symbol}')">${r.symbol}</a>
+              <span class="comp-sub" title="${r.companyName}">${r.companyName}</span>
+            </td>
+            <td class="num">${mcapStr}</td>
+            <td class="num"><strong>₹${fmtNum(r.latestClose)}</strong></td>
+            <td class="num">
+              ₹${fmtNum(r.sma200)}
+              <div style="font-size:11.5px;">${fmtSigned(r.pctAbove200Dma, "%")}</div>
+            </td>
+            <td class="num">
+              <span class="badge ${spikeBadgeCls}">${r.spikeMultiple.toFixed(2)}x</span>
+              <div style="font-size:11.5px;margin-top:2px;">${fmtVol(r.maxVol5d)} vs ${fmtVol(r.avgVol30d)}</div>
+              <div class="muted" style="font-size:11px;">${r.spikeDate} (${r.spikeDayChgPct >= 0 ? "+" : ""}${r.spikeDayChgPct.toFixed(1)}%)</div>
+            </td>
+            <td class="num">${fmtSigned(r.pctChange5d, "%")}</td>
+            <td class="obs-cell">${baseObs}${corpHtml}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    async function runVolumeScreener() {
+      const btn = document.getElementById("btnRunVol");
+      const tbody = document.getElementById("volTableBody");
+      btn.disabled = true;
+      btn.textContent = "Scanning...";
+      tbody.innerHTML = `<tr><td colspan="7" class="muted" style="text-align:center;padding:28px;">Scanning NSE EQ stocks for 5-day volume spike + 200 DMA &amp; verifying Market Cap / Corporate Actions...</td></tr>`;
+
+      const pickedDate = (document.getElementById("vDateInput").value || document.getElementById("vDateSelect").value || "").trim();
+      const params = new URLSearchParams({
+        min_spike: document.getElementById("vMinSpike").value || "2.0",
+        min_pct_200: document.getElementById("vMinPct200").value || "0",
+        max_pct_200: document.getElementById("vMaxPct200").value || "8",
+        min_mcap: document.getElementById("vMinMcap").value || "500",
+        positive_only: document.getElementById("vPosOnly").checked,
+        exclude_corp_action: document.getElementById("vExclCorp").checked,
+        verify_live: document.getElementById("vVerifyLive").checked,
+        q: document.getElementById("vSearch").value.trim(),
+      });
+      if (pickedDate) params.set("date", pickedDate);
+
+      try {
+        const res = await fetch(`/api/volume-screener?${params.toString()}`);
+        const data = await res.json();
+        lastVolumeRows = data.rows || [];
+        lastVolumeDate = data.dataDate || "";
+
+        if (data.availableDates && data.availableDates.length) {
+          populateVolumeDates(data.availableDates, data.dataDate);
+        }
+        if (data.dataDate) {
+          document.getElementById("vDateInput").value = data.dataDate;
+          const vSel = document.getElementById("vDateSelect");
+          if ([...vSel.options].some(o => o.value === data.dataDate)) vSel.value = data.dataDate;
+        }
+        const snappedNote = (data.requestedDate && data.dataDate && data.requestedDate !== data.dataDate)
+          ? ` (snapped from ${data.requestedDate})`
+          : "";
+        document.getElementById("volDataDatePill").textContent = `Data Date: ${data.dataDate || "--"}${snappedNote}`;
+        document.getElementById("volSummaryGrid").style.display = "grid";
+        document.getElementById("vkDate").textContent = data.dataDate || "--";
+        document.getElementById("vkDays").textContent = `${data.tradingDaysAvailable || 0} trading days in cache`;
+        document.getElementById("vkScanned").textContent = (data.totalEqScanned || 0).toLocaleString("en-IN");
+        document.getElementById("vkMatches").textContent = data.totalMatches || 0;
+        document.getElementById("vkPreMcap").textContent = `Pre-MCap matches: ${data.preMcapMatches || 0}`;
+        const exclTotal = (data.excludedByMcap || 0) + (data.excludedByCorpAction || 0) + (data.unverifiedMcapSkipped || 0);
+        document.getElementById("vkExcluded").textContent = exclTotal;
+        document.getElementById("vkExcludedSub").textContent =
+          `MCap < min: ${data.excludedByMcap || 0} | Corp: ${data.excludedByCorpAction || 0} | Unverified: ${data.unverifiedMcapSkipped || 0}`;
+
+        if (data.needsMoreHistory) {
+          document.getElementById("volHistoryWarning").style.display = "flex";
+          document.getElementById("volDaysMsg").textContent =
+            ` Currently ${data.tradingDaysAvailable || 0}/200 trading days synced. Click 'Sync 320 Days Now'.`;
+          tbody.innerHTML = `<tr><td colspan="7" class="muted" style="text-align:center;padding:28px;">200 trading days history required for exact 200 DMA. Please click <strong>Sync 320 Days Now</strong> above.</td></tr>`;
+          return;
+        }
+
+        if (!lastVolumeRows.length) {
+          tbody.innerHTML = `<tr><td colspan="7" class="muted" style="text-align:center;padding:28px;">No Mainboard EQ stocks passed ALL filters on ${data.dataDate}. Try adjusting Min Vol Spike or Max % Above 200 DMA.</td></tr>`;
+          return;
+        }
+
+        renderVolumeTable();
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="7" class="neg" style="text-align:center;padding:24px;">Error: ${err.message}</td></tr>`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Run Screener";
+      }
+    }
+
+    function exportVolumeCsv() {
+      if (!lastVolumeRows.length) return alert("Pehle Volume Screener run karein.");
+      const sorted = [...lastVolumeRows].sort((a, b) => compareValues(a[volumeSort.key], b[volumeSort.key], volumeSort.dir));
+      const headers = [
+        "Data Date", "Symbol", "Company Name", "Market Cap (Cr)", "Latest Close",
+        "200 DMA", "% Above 200 DMA", "Max 5D Vol", "30D Avg Vol",
+        "Spike Multiple", "Spike Date", "5D Price Change (%)", "Key Observation"
+      ];
+      const lines = [headers.join(",")];
+      for (const r of sorted) {
+        const vals = [
+          lastVolumeDate, r.symbol, `"${(r.companyName || "").replace(/"/g, '""')}"`,
+          r.marketCapCr ?? "", r.latestClose, r.sma200, r.pctAbove200Dma,
+          r.maxVol5d, r.avgVol30d, r.spikeMultiple, r.spikeDate, r.pctChange5d,
+          `"${(r.observation || "").replace(/"/g, '""')}"`
+        ];
+        lines.push(vals.join(","));
+      }
+      const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `nse_volume_200dma_${lastVolumeDate || "screener"}.csv`;
+      a.click();
+    }
+
+    // ---------------- ANALYSIS TAB ----------------
+    function onSymbolInput(val) {
+      clearTimeout(suggestDebounce);
+      const box = document.getElementById("aSuggestions");
+      if (!val.trim()) { box.classList.remove("open"); return; }
+      suggestDebounce = setTimeout(async () => {
+        const res = await fetch(`/api/symbols?q=${encodeURIComponent(val.trim())}&limit=15`);
+        const data = await res.json();
+        const items = data.items || [];
+        if (!items.length) { box.classList.remove("open"); return; }
+        box.innerHTML = items.map(it => `
+          <div class="sug-item" onclick="selectSuggestion('${it.symbol}')">
+            <div><strong>${it.symbol}</strong> <span class="muted" style="font-size:12px;">${it.name}</span></div>
+            <span class="badge ${it.hasData ? 'badge-green' : 'badge-amber'}">${it.isEtf ? 'ETF' : (it.hasData ? 'EQ' : 'No Data')}</span>
+          </div>
+        `).join("");
+        box.classList.add("open");
+      }, 180);
+    }
+
+    function selectSuggestion(sym) {
+      document.getElementById("aSearchInput").value = sym;
+      document.getElementById("aSuggestions").classList.remove("open");
+      loadAnalysis(sym);
+    }
+
+    function toggleAnalysisSort(key) {
+      if (analysisSort.key === key) {
+        analysisSort.dir = analysisSort.dir === "asc" ? "desc" : "asc";
+      } else {
+        analysisSort = { key, dir: "asc" };
+      }
+      renderAnalysisDailyTable();
+    }
+
+    function renderAnalysisDailyTable() {
+      updateHeaderSortIcons("analysisDailyTable", analysisSort);
+      const sorted = [...analysisDailyRows].sort((a, b) => compareValues(a[analysisSort.key], b[analysisSort.key], analysisSort.dir));
+      document.getElementById("aDailyBody").innerHTML = sorted.map(r => {
+        const resBadge = r.result === "JACPOT"
+          ? `<span class="badge badge-green">JACPOT</span>`
+          : (r.result === "^" ? `<span class="badge badge-blue">^</span>` : `<span class="muted">---</span>`);
+        const vmCls = r.volMultiple30d >= 2.0 ? "badge badge-green" : "muted";
+        return `
+          <tr>
+            <td>${r.date}</td>
+            <td class="num">₹${fmtNum(r.close)}</td>
+            <td class="num">₹${fmtNum(r.vwap)}</td>
+            <td class="num">${fmtSigned(r.pctPriceCng, "%")}</td>
+            <td class="num">${fmtNum(r.delivPct)}%</td>
+            <td class="num">${r.action}</td>
+            <td class="num">${fmtNum(r.delivInCr)}</td>
+            <td class="num">${fmtSigned(r.avgDelivChg, "%")}</td>
+            <td class="num">${fmtVol(r.volume)}</td>
+            <td class="num"><span class="${vmCls}">${(r.volMultiple30d || 1).toFixed(2)}x</span></td>
+            <td>${resBadge}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    async function loadAnalysis(symbol) {
+      const sym = (symbol || "").trim().toUpperCase();
+      if (!sym) return;
+      document.getElementById("aSuggestions").classList.remove("open");
+      const res = await fetch(`/api/analysis/${encodeURIComponent(sym)}`);
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        return alert(err.detail || "Symbol data not found.");
+      }
+      const d = await res.json();
+      document.getElementById("analysisContent").style.display = "block";
+      document.getElementById("aSymLabel").textContent = `${d.symbol} — ${d.companyName || ""}`;
+      document.getElementById("aCloseVal").textContent = `₹${fmtNum(d.lastClose)}`;
+      document.getElementById("aDayChg").innerHTML = `${fmtSigned(d.lastChange, "")} (${fmtSigned(d.lastChangePct, "%")})`;
+
+      const t = d.technical || {};
+      document.getElementById("aSma200Val").textContent = t.sma200 ? `₹${fmtNum(t.sma200)}` : "Need 200D";
+      document.getElementById("aSma200Pct").innerHTML = t.pctAbove200Dma !== null && t.pctAbove200Dma !== undefined
+        ? `${fmtSigned(t.pctAbove200Dma, "%")} vs 200 DMA`
+        : `${d.tradingDays}/200 trading days`;
+      document.getElementById("aVolSpikeVal").textContent = t.volSpikeMultiple ? `${t.volSpikeMultiple.toFixed(2)}x` : "--";
+      document.getElementById("aVolSpikeSub").textContent = t.maxVol5dDate
+        ? `${fmtVol(t.maxVol5d)} vs ${fmtVol(t.avgVol30d)} (${t.maxVol5dDate})`
+        : "--";
+      document.getElementById("aChg5dVal").innerHTML = fmtSigned(t.pctChange5d, "%");
+      document.getElementById("aLatestDateSub").textContent = `Latest EOD: ${d.latestDate}`;
+
+      const maxDcr = Math.max(...(d.rolling || []).map(x => x.delivInCr), 1);
+      document.getElementById("aRollingBody").innerHTML = (d.rolling || []).map(r => `
+        <tr>
+          <td><strong>${r.label}</strong></td>
+          <td class="num">${fmtSigned(r.pctPriceCng, "%")}</td>
+          <td class="num">${fmtNum(r.delivPct)}%</td>
+          <td class="num">${r.action}</td>
+          <td class="num bar-cell">
+            <div class="bar-bg" style="width:${Math.min(100, (r.delivInCr / maxDcr) * 100)}%"></div>
+            <span class="bar-txt">${fmtNum(r.delivInCr)}</span>
+          </td>
+          <td class="num">${fmtVol(r.volume)}</td>
+        </tr>
+      `).join("");
+
+      analysisDailyRows = d.rows || [];
+      analysisSort = { key: "date", dir: "desc" };
+      renderAnalysisDailyTable();
+    }
+
+    // ---------------- JACPOTS TAB ----------------
+    async function loadJacpots() {
+      const dateVal = document.getElementById("jDateSelect").value || "";
+      const daysVal = document.getElementById("jDaysSelect").value || "ALL";
+      const params = new URLSearchParams({ days: daysVal });
+      if (dateVal) params.set("date", dateVal);
+      const res = await fetch(`/api/jacpots?${params.toString()}`);
+      const data = await res.json();
+      const sel = document.getElementById("jDateSelect");
+      if (sel.options.length === 0 && (data.dates || []).length) {
+        sel.innerHTML = data.dates.map(dt => `<option value="${dt}">${dt}</option>`).join("");
+        sel.value = data.selectedDate || data.dates[0];
+      }
+      jacpotsRows = data.rows || [];
+      renderJacpotsTable();
+    }
+
+    function toggleJacpotsSort(key) {
+      if (jacpotsSort.key === key) {
+        jacpotsSort.dir = jacpotsSort.dir === "asc" ? "desc" : "asc";
+      } else {
+        jacpotsSort = { key, dir: "asc" };
+      }
+      const sel = document.getElementById("jSortSelect");
+      const combo = `${jacpotsSort.key}:${jacpotsSort.dir}`;
+      if ([...sel.options].some(o => o.value === combo)) sel.value = combo;
+      renderJacpotsTable();
+    }
+
+    function onJacpotsSortSelect() {
+      const [key, dir] = (document.getElementById("jSortSelect").value || "delivInCr:desc").split(":");
+      jacpotsSort = { key, dir };
+      renderJacpotsTable();
+    }
+
+    function renderJacpotsTable() {
+      updateHeaderSortIcons("jacpotsTable", jacpotsSort);
+      const q = (document.getElementById("jSearchInput").value || "").trim().toUpperCase();
+      let rows = jacpotsRows.filter(r => !q || r.symbol.includes(q));
+      rows.sort((a, b) => compareValues(a[jacpotsSort.key], b[jacpotsSort.key], jacpotsSort.dir));
+
+      const tbody = document.getElementById("jTableBody");
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="10" class="muted" style="text-align:center;padding:24px;">No Jacpots found. Sync NSE data first.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = rows.map(r => `
+        <tr>
+          <td>${r.date}</td>
+          <td><span class="badge badge-blue">${r.days}</span></td>
+          <td><a class="sym-link" onclick="openSymbolInAnalysis('${r.symbol}')">${r.symbol}</a></td>
+          <td class="num">₹${fmtNum(r.close)}</td>
+          <td class="num">${fmtNum(r.delivPct)}%</td>
+          <td class="num">${r.action}</td>
+          <td class="num">${fmtNum(r.delivInCr)}</td>
+          <td class="num"><span class="badge ${(r.volSpike5d || 0) >= 2 ? 'badge-green' : 'badge-blue'}">${(r.volSpike5d || 1).toFixed(2)}x</span></td>
+          <td>${r.harmonicPattern
+            ? `<a class="sym-link" style="font-size:12px;" onclick="openSymbolInHarmonics('${r.symbol}', '${r.date}')"><span class="badge badge-blue">${r.harmonicPattern.replace('Bullish ', '')}</span></a><div class="muted" style="font-size:11px;margin-top:2px;">${r.harmonicStatus}${r.harmonicPrz ? ' • PRZ ₹' + fmtNum(r.harmonicPrz, 1) : ''}</div>`
+            : `<span class="muted">---</span>`}</td>
+          <td><span class="badge badge-green">${r.result}</span></td>
+        </tr>
+      `).join("");
+    }
+
+    // ---------------- UPLOAD & SETTINGS ----------------
+    async function uploadCsvFile(ev) {
+      const file = ev.target.files[0];
+      if (!file) return;
+      const fd = new FormData();
+      fd.append("file", file);
+      const res = await fetch("/api/upload-csv", { method: "POST", body: fd });
+      const data = await res.json();
+      if (!res.ok) return alert(data.detail || "Upload failed");
+      alert(`Uploaded ${data.uploadedRows} rows from ${data.filename}`);
+      fetchStatus();
+    }
+
+    async function openSettings() {
+      const res = await fetch("/api/settings");
+      const s = await res.json();
+      document.getElementById("sDataSource").value = s.data_source || "nse_direct";
+      document.getElementById("sLookback").value = s.lookback_days || 320;
+      document.getElementById("sMcpUrl").value = s.mcp_server_url || "";
+      document.getElementById("sMcpToken").value = s.mcp_auth_token || "";
+      document.getElementById("settingsModal").classList.add("open");
+    }
+    function closeSettings() {
+      document.getElementById("settingsModal").classList.remove("open");
+    }
+    async function saveSettingsModal() {
+      await fetch("/api/settings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          data_source: document.getElementById("sDataSource").value,
+          lookback_days: Number(document.getElementById("sLookback").value || 320),
+          mcp_server_url: document.getElementById("sMcpUrl").value.trim(),
+          mcp_auth_token: document.getElementById("sMcpToken").value.trim(),
+        }),
+      });
+      closeSettings();
+      fetchStatus();
+    }
+
+
+    // ---------------- BULLISH HARMONICS (XABCD) TAB ----------------
+    let lastHarmonicRows = [];
+    let lastHarmonicDate = "";
+    let lastHarmonicParams = {};
+    let selectedHarmonicRow = null;
+    let harmSort = { key: "score", dir: "asc" };
+
+    function populateHarmonicDates(dates, latestDate) {
+      const sel = document.getElementById("hDateSelect");
+      const inp = document.getElementById("hDateInput");
+      if (!sel || !dates || !dates.length) return;
+      const prev = sel.value;
+      sel.innerHTML = dates.map((dt, idx) =>
+        `<option value="${dt}">${dt}${idx === 0 ? " (Latest)" : ""}</option>`
+      ).join("");
+      sel.value = (prev && dates.includes(prev)) ? prev : dates[0];
+      if (inp && !inp.value) inp.value = sel.value || latestDate || "";
+    }
+
+    function onHarmonicDateDropdownChange() {
+      const sel = document.getElementById("hDateSelect");
+      const inp = document.getElementById("hDateInput");
+      if (inp && sel.value) inp.value = sel.value;
+      runHarmonicsScreener();
+    }
+
+    function onHarmonicDateInputChange() {
+      const sel = document.getElementById("hDateSelect");
+      const inp = document.getElementById("hDateInput");
+      if (sel && inp.value && [...sel.options].some(o => o.value === inp.value)) {
+        sel.value = inp.value;
+      }
+      runHarmonicsScreener();
+    }
+
+    function toggleHarmSort(key) {
+      if (harmSort.key === key) {
+        harmSort.dir = harmSort.dir === "asc" ? "desc" : "asc";
+      } else {
+        harmSort = { key, dir: "asc" };
+      }
+      const sel = document.getElementById("hSortSelect");
+      const combo = `${harmSort.key}:${harmSort.dir}`;
+      if (sel && [...sel.options].some(o => o.value === combo)) sel.value = combo;
+      renderHarmonicsTable();
+    }
+
+    function onHarmonicSortSelect() {
+      const [key, dir] = (document.getElementById("hSortSelect").value || "score:asc").split(":");
+      harmSort = { key, dir };
+      renderHarmonicsTable();
+    }
+
+    function _getHarmSortVal(row, key) {
+      if (key === "przIdeal") return row.levels ? row.levels.przIdeal : null;
+      if (key === "distToPrzPct") return row.levels ? Math.abs(row.levels.distToPrzPct) : null;
+      if (key === "t1Pct") return row.levels ? row.levels.t1Pct : null;
+      if (key === "corpActionFlag") return row.corpActionFlag ? 1 : 0;
+      return row[key];
+    }
+
+    function renderHarmonicsTable() {
+      updateHeaderSortIcons("harmTable", harmSort);
+      const tbody = document.getElementById("harmTableBody");
+      if (!lastHarmonicRows.length) return;
+
+      const q = (document.getElementById("hSearch").value || "").trim().toUpperCase();
+      const filtered = lastHarmonicRows.filter(
+        r => !q || r.symbol.includes(q) || (r.companyName || "").toUpperCase().includes(q)
+      );
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="8" class="muted" style="text-align:center;padding:24px;">"${q}" se match hone wala koi harmonic setup nahi mila.</td></tr>`;
+        return;
+      }
+
+      const sorted = [...filtered].sort((a, b) =>
+        compareValues(_getHarmSortVal(a, harmSort.key), _getHarmSortVal(b, harmSort.key), harmSort.dir)
+      );
+
+      tbody.innerHTML = sorted.map((r, idx) => {
+        const stBadge = r.isPastSetup
+          ? `<span class="badge badge-amber">${r.status}</span>`
+          : (r.status.startsWith("Completed")
+              ? `<span class="badge badge-green">${r.status}</span>`
+              : `<span class="badge badge-blue">${r.status}</span>`);
+        const corpBadge = r.corpActionFlag
+          ? `<span class="badge badge-amber" title="${r.corpActionText}">⚠️ Split/Bonus</span>`
+          : `<span class="badge badge-green">Clean ✓</span>`;
+        const volBadge = r.volRatio3m >= 1.5 ? "badge-green" : "badge-blue";
+        const origIdx = lastHarmonicRows.indexOf(r);
+        return `
+          <tr>
+            <td>
+              <a class="sym-link" onclick="openSymbolInAnalysis('${r.symbol}')">${r.symbol}</a>
+              <span class="comp-sub" title="${r.companyName}">${r.companyName}</span>
+            </td>
+            <td>
+              <strong>${r.pattern}</strong>
+              <div style="margin-top:3px;">${stBadge}</div>
+            </td>
+            <td class="num">
+              <strong>₹${fmtNum(r.latestClose)}</strong>
+              <div style="font-size:11.5px;">${fmtSigned(r.dayChgPct, "%")}</div>
+            </td>
+            <td class="num">
+              <strong>₹${fmtNum(r.levels.przIdeal)}</strong>
+              <div class="muted" style="font-size:11px;">₹${fmtNum(r.levels.przLow, 1)} – ₹${fmtNum(r.levels.przHigh, 1)}</div>
+            </td>
+            <td style="font-size:12px;font-family:ui-monospace,monospace;">${r.keyFibSummary}</td>
+            <td class="num">
+              <span class="badge ${volBadge}">${r.volRatio3m.toFixed(2)}x</span>
+              <div class="muted" style="font-size:11px;">${fmtVol(r.latestVolume)} vs ${fmtVol(r.avgVol3m)}</div>
+            </td>
+            <td>${corpBadge}</td>
+            <td>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button class="primary" style="padding:5px 9px;font-size:12px;" onclick="showHarmonicDetail(${origIdx})">View Chart</button>
+                <a class="btn" style="padding:5px 9px;font-size:12px;text-decoration:none;" href="${buildHarmonicChartUrl(r.symbol, true)}" download>PNG</a>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function buildHarmonicChartUrl(symbol, isDownload = false) {
+      const params = new URLSearchParams({
+        pattern: lastHarmonicParams.pattern || "ALL",
+        prz_proximity: lastHarmonicParams.prz_proximity || "5",
+        fib_tol: lastHarmonicParams.fib_tol || "0.05",
+        lookback_bars: lastHarmonicParams.lookback_bars || "65",
+        include_past: String(Boolean(lastHarmonicParams.include_past)),
+      });
+      if (lastHarmonicDate) params.set("date", lastHarmonicDate);
+      if (isDownload) params.set("download", "true");
+      return `/api/harmonics/chart/${encodeURIComponent(symbol)}?${params.toString()}`;
+    }
+
+    function showHarmonicDetail(idx) {
+      const r = lastHarmonicRows[idx];
+      if (!r) return;
+      selectedHarmonicRow = r;
+      const card = document.getElementById("harmDetailCard");
+      card.style.display = "block";
+
+      document.getElementById("hdTitle").textContent = `${r.symbol} (1D) — ${r.pattern} (${r.status})`;
+      document.getElementById("hdSubtitle").textContent =
+        `${r.companyName} • Close: ₹${fmtNum(r.latestClose)} (${r.dayChgPct >= 0 ? "+" : ""}${r.dayChgPct.toFixed(2)}%) • Date: ${r.latestDate}`;
+
+      const chartUrl = buildHarmonicChartUrl(r.symbol, false);
+      const dlUrl = buildHarmonicChartUrl(r.symbol, true);
+      document.getElementById("hdChartImg").src = chartUrl + `&_t=${Date.now()}`;
+      document.getElementById("hdDownloadLink").href = dlUrl;
+      document.getElementById("hdOpenAnalysisBtn").onclick = () => openSymbolInAnalysis(r.symbol);
+
+      const p = r.pivots;
+      document.getElementById("hdPivotGrid").innerHTML = ["X", "A", "B", "C", "D"].map(k => `
+        <div class="pivot-box ${k === "D" ? "is-d" : ""}">
+          <div class="p-lbl">${k}${k === "D" ? " (PRZ)" : ""}</div>
+          <div class="p-price">₹${fmtNum(p[k].price)}</div>
+          <div class="p-date">${p[k].date}</div>
+        </div>
+      `).join("");
+
+      document.getElementById("hdRatioList").innerHTML = (r.deviationNotes || [])
+        .map(note => `<li>${note}</li>`)
+        .join("");
+
+      document.getElementById("hdPriceAction").innerHTML = `
+        <div><strong>Price Action:</strong> ${r.priceActionNote}.</div>
+        <div style="margin-top:6px;"><strong>Volume Confirmation:</strong> ${r.volumeNote}</div>
+        ${r.corpActionFlag ? `<div class="corp-flag" style="margin-top:8px;">⚠️ Corp Action Flag (1Y): ${r.corpActionText}</div>` : `<div style="margin-top:6px;color:#4ade80;font-size:12px;">✓ NSE Corporate Action Check Clean (No recent split/bonus distortion).</div>`}
+      `;
+
+      const lv = r.levels;
+      document.getElementById("hdLevels").innerHTML = `
+        <span class="pill ok">PRZ Zone: ₹${fmtNum(lv.przLow, 1)} – ₹${fmtNum(lv.przHigh, 1)} (Ideal ₹${fmtNum(lv.przIdeal, 1)})</span>
+        <span class="pill warn" style="border-color:rgba(239,68,68,0.5);color:#fca5a5;background:rgba(239,68,68,0.14);">${lv.slLabel}</span>
+        <span class="pill ok">T1 (38.2%): ₹${fmtNum(lv.t1)} (${lv.t1Pct >= 0 ? "+" : ""}${lv.t1Pct.toFixed(1)}%)${lv.t1Hit ? " ✓" : ""}</span>
+        <span class="pill ok">T2 (61.8%): ₹${fmtNum(lv.t2)} (${lv.t2Pct >= 0 ? "+" : ""}${lv.t2Pct.toFixed(1)}%)${lv.t2Hit ? " ✓" : ""}</span>
+      `;
+      card.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function copyTradingViewPivots() {
+      if (!selectedHarmonicRow) return;
+      const r = selectedHarmonicRow;
+      const p = r.pivots;
+      const txt = [
+        `${r.symbol} (1D) — ${r.pattern} (${r.status})`,
+        `X: ${p.X.date} @ ₹${p.X.price}`,
+        `A: ${p.A.date} @ ₹${p.A.price}`,
+        `B: ${p.B.date} @ ₹${p.B.price}`,
+        `C: ${p.C.date} @ ₹${p.C.price}`,
+        `D: ${p.D.date} @ ₹${p.D.price} (Ideal PRZ: ₹${r.levels.przIdeal})`,
+        `SL: ₹${r.levels.sl} | T1: ₹${r.levels.t1} | T2: ₹${r.levels.t2}`,
+      ].join("\n");
+      navigator.clipboard.writeText(txt).then(() => alert("TradingView XABCD pivot dates & prices copied!"));
+    }
+
+    async function runHarmonicsScreener() {
+      const btn = document.getElementById("btnRunHarm");
+      const tbody = document.getElementById("harmTableBody");
+      btn.disabled = true;
+      btn.textContent = "Scanning XABCD...";
+      tbody.innerHTML = `<tr><td colspan="8" class="muted" style="text-align:center;padding:28px;">Scanning NSE EQ stocks (last 3 months daily OHLCV) for Bullish Harmonic Patterns &amp; verifying Fibonacci ratios + Corporate Actions...</td></tr>`;
+      document.getElementById("harmDetailCard").style.display = "none";
+
+      const pickedDate = (document.getElementById("hDateInput").value || document.getElementById("hDateSelect").value || "").trim();
+      const patternVal = document.getElementById("hPatternSelect").value || "ALL";
+      const statusVal = document.getElementById("hStatusSelect").value || "ALL";
+      const przProx = document.getElementById("hPrzProx").value || "5";
+      const fibTol = document.getElementById("hFibTol").value || "0.05";
+      const lookback = document.getElementById("hLookback").value || "65";
+      const minTurn = document.getElementById("hMinTurn").value || "2";
+      const includePast = document.getElementById("hIncludePast").checked || statusVal === "past";
+
+      lastHarmonicParams = {
+        pattern: patternVal,
+        prz_proximity: przProx,
+        fib_tol: fibTol,
+        lookback_bars: lookback,
+        include_past: includePast,
+      };
+
+      const params = new URLSearchParams({
+        pattern: patternVal,
+        status: statusVal,
+        prz_proximity: przProx,
+        fib_tol: fibTol,
+        lookback_bars: lookback,
+        min_avg_turnover_cr: minTurn,
+        include_past: includePast,
+        exclude_corp_action: document.getElementById("hExclCorp").checked,
+        verify_live_corp: document.getElementById("hVerifyCorp").checked,
+        q: document.getElementById("hSearch").value.trim(),
+      });
+      if (pickedDate) params.set("date", pickedDate);
+
+      try {
+        const res = await fetch(`/api/harmonics-screener?${params.toString()}`);
+        const data = await res.json();
+        lastHarmonicRows = data.rows || [];
+        lastHarmonicDate = data.dataDate || "";
+
+        if (data.availableDates && data.availableDates.length) {
+          populateHarmonicDates(data.availableDates, data.dataDate);
+        }
+        if (data.dataDate) {
+          document.getElementById("hDateInput").value = data.dataDate;
+          const hSel = document.getElementById("hDateSelect");
+          if ([...hSel.options].some(o => o.value === data.dataDate)) hSel.value = data.dataDate;
+        }
+        document.getElementById("harmDataDatePill").textContent = `Data Date: ${data.dataDate || "--"}`;
+        document.getElementById("harmSummaryGrid").style.display = "grid";
+        document.getElementById("hkDate").textContent = data.dataDate || "--";
+        document.getElementById("hkDays").textContent = `${data.tradingDaysAvailable || 0} trading days in cache`;
+        document.getElementById("hkScanned").textContent = (data.totalEqScanned || 0).toLocaleString("en-IN");
+        document.getElementById("hkMatches").textContent = data.totalMatches || 0;
+        document.getElementById("hkCorpExcl").textContent = `Corp Action Excluded: ${data.excludedByCorpAction || 0}`;
+
+        const pc = data.patternCounts || {};
+        const strip = document.getElementById("harmPatternStrip");
+        strip.style.display = "flex";
+        strip.innerHTML = Object.entries(pc).map(([pname, cnt]) => `
+          <span class="pat-chip ${cnt > 0 ? "has-hit" : ""}">
+            ${pname}: <strong>${cnt > 0 ? cnt + " match" : "0 (No clean match)"}</strong>
+          </span>
+        `).join("");
+
+        if (data.needsMoreHistory) {
+          tbody.innerHTML = `<tr><td colspan="8" class="muted" style="text-align:center;padding:28px;">Harmonic scan ke liye kam se kam 25+ trading days (3 months recommended) ka NSE Bhavcopy data chahiye. Upar <strong>Sync 200D+ Data</strong> click karein.</td></tr>`;
+          return;
+        }
+
+        if (!lastHarmonicRows.length) {
+          tbody.innerHTML = `<tr><td colspan="8" class="muted" style="text-align:center;padding:28px;">Aaj (${data.dataDate}) selected criteria par koi clean Bullish Harmonic match nahi mila (zabardasti koi galat pattern draw nahi kiya gaya). Try slightly relaxing Fib Tolerance or enabling 'Include Past T1/T2 Setups'.</td></tr>`;
+          return;
+        }
+
+        const [sk, sd] = (document.getElementById("hSortSelect").value || "score:asc").split(":");
+        harmSort = { key: sk, dir: sd };
+        renderHarmonicsTable();
+        // Auto-open the top match's Portrait TradingView Chart & Description
+        showHarmonicDetail(0);
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="8" class="neg" style="text-align:center;padding:24px;">Error: ${err.message}</td></tr>`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Run Harmonic Scan";
+      }
+    }
+
+    function exportHarmonicsCsv() {
+      if (!lastHarmonicRows.length) return alert("Pehle Harmonic Scan run karein.");
+      const headers = [
+        "Data Date", "Symbol", "Company", "Pattern", "Status", "Latest Close", "Day Chg %",
+        "Ideal PRZ", "PRZ Low", "PRZ High", "SL", "T1", "T2", "Key Fib Ratios",
+        "X Date", "X Price", "A Date", "A Price", "B Date", "B Price", "C Date", "C Price", "D Date", "D Price",
+        "Vol vs 3M Avg", "Corp Action Flag"
+      ];
+      const lines = [headers.join(",")];
+      const sorted = [...lastHarmonicRows].sort((a, b) =>
+        compareValues(_getHarmSortVal(a, harmSort.key), _getHarmSortVal(b, harmSort.key), harmSort.dir)
+      );
+      for (const r of sorted) {
+        const p = r.pivots, lv = r.levels;
+        lines.push([
+          lastHarmonicDate, r.symbol, `"${(r.companyName || "").replace(/"/g, '""')}"`,
+          r.pattern, r.status, r.latestClose, r.dayChgPct,
+          lv.przIdeal, lv.przLow, lv.przHigh, lv.sl, lv.t1, lv.t2, `"${r.keyFibSummary}"`,
+          p.X.date, p.X.price, p.A.date, p.A.price, p.B.date, p.B.price, p.C.date, p.C.price, p.D.date, p.D.price,
+          r.volRatio3m, r.corpActionFlag ? `"${r.corpActionText}"` : "Clean"
+        ].join(","));
+      }
+      const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `nse_bullish_harmonics_${lastHarmonicDate || "scan"}.csv`;
+      a.click();
+    }
+
+    fetchStatus();
+  </script>
+
+  <nav class="mobile-bottom-nav" aria-label="Mobile Navigation">
+    <button id="mTab-volume" class="active" onclick="switchTabMobile('volume')"><span>📈</span><span>200 DMA</span></button>
+    <button id="mTab-harmonics" onclick="switchTabMobile('harmonics')"><span>🦋</span><span>Harmonics</span></button>
+    <button id="mTab-analysis" onclick="switchTabMobile('analysis')"><span>📊</span><span>Analysis</span></button>
+    <button id="mTab-jacpots" onclick="switchTabMobile('jacpots')"><span>✨</span><span>Jacpots</span></button>
+    <button onclick="triggerSync(320)"><span>🔄</span><span>Sync</span></button>
+  </nav>
+
+  <script>
+    function switchTabMobile(tab) {
+      if (typeof switchTab === 'function') switchTab(tab);
+      ['volume', 'harmonics', 'analysis', 'jacpots'].forEach(t => {
+        const el = document.getElementById('mTab-' + t);
+        if (el) el.classList.toggle('active', t === tab);
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    const _origSwitchTab = window.switchTab;
+    if (typeof _origSwitchTab === 'function') {
+      window.switchTab = function(tab) {
+        _origSwitchTab(tab);
+        ['volume', 'harmonics', 'analysis', 'jacpots'].forEach(t => {
+          const el = document.getElementById('mTab-' + t);
+          if (el) el.classList.toggle('active', t === tab);
+        });
+      };
+    }
+
+    let _pwaPrompt = null;
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    }
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      _pwaPrompt = e;
+      const btn = document.getElementById('btnInstallApp');
+      if (btn) btn.style.display = 'inline-block';
+    });
+    async function installPwaApp() {
+      if (!_pwaPrompt) return;
+      _pwaPrompt.prompt();
+      await _pwaPrompt.userChoice;
+      _pwaPrompt = null;
+      const btn = document.getElementById('btnInstallApp');
+      if (btn) btn.style.display = 'none';
+    }
+  </script>
+</body>
+</html>

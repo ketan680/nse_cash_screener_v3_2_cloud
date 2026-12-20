@@ -1,0 +1,24 @@
+{
+  "name": "NSE Cash Screener v3.2 \u2014 Harmonics + 200 DMA",
+  "short_name": "NSE v3.2",
+  "description": "Bullish Harmonics (XABCD), Volume Spike + 200 DMA, Analysis, and Jacpots Scanner across NSE.",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0b1120",
+  "theme_color": "#0b1120",
+  "icons": [
+    {
+      "src": "/static/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/static/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
